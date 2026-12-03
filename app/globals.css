@@ -616,6 +616,24 @@ datalist {
   }
 }
 
+/* Expanded table rows (Sankey + details): the table can scroll sideways
+   on narrow screens, so pin the expanded content to the visible width of
+   the scroll area instead of the full table width. */
+.table-scroll {
+  container-type: inline-size;
+}
+
+.expanded-row-content {
+  position: sticky;
+  left: 0;
+  /* 2rem + 2px = the expanded cell's padding and border */
+  width: calc(100cqw - 2rem - 2px);
+  max-width: 100%;
+  /* Mobile table cells use nowrap; let the details text wrap */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Responsive chart containers */
 .chart-container {
   width: 100%;

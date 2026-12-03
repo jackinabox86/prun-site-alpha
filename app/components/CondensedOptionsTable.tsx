@@ -64,7 +64,7 @@ export default function CondensedOptionsTable({ options, exchange, priceType }: 
 
   return (
     <>
-      <div style={{ position: "relative", zIndex: 2, clear: "both", overflowX: "auto" }}>
+      <div className="table-scroll" style={{ position: "relative", zIndex: 2, clear: "both", overflowX: "auto" }}>
         <table className="terminal-table">
           <thead>
             <tr>
@@ -143,6 +143,7 @@ export default function CondensedOptionsTable({ options, exchange, priceType }: 
                       background: "var(--color-bg-primary)",
                       border: "1px solid var(--color-border-secondary)"
                     }}>
+                      <div className="expanded-row-content">
                       <h4 style={{ marginTop: 0, marginBottom: "1rem", color: "var(--color-accent-primary)", fontFamily: "var(--font-mono)", fontSize: "1rem" }}>
                         SANKEY CHART // {option.ticker}
                       </h4>
@@ -210,6 +211,7 @@ export default function CondensedOptionsTable({ options, exchange, priceType }: 
                             <strong style={{ color: "var(--color-text-primary)" }}>Profit P/A:</strong> <span className="text-accent">{option.totalProfitPA != null && Number.isFinite(option.totalProfitPA) ? `${getCurrencySymbol(exchange ?? "ANT")}${fmt(option.totalProfitPA)}` : "n/a"}</span>
                           </div>
                         </div>
+                      </div>
                       </div>
                     </td>
                   </tr>
