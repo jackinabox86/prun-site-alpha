@@ -32,6 +32,11 @@
   /* Font stacks */
   --font-mono: 'Courier New', 'Consolas', 'Monaco', monospace;
   --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+
+  /* Layout rhythm: one page width, one gutter, one gap between sections */
+  --page-max-width: 1400px;
+  --page-gutter: 2rem;
+  --section-gap: 1.5rem;
 }
 
 * {
@@ -301,7 +306,8 @@ body {
 .terminal-nav {
   background: var(--color-bg-secondary);
   border-bottom: 2px solid var(--color-border-primary);
-  padding: 1rem 1.5rem;
+  /* Line the nav up with the page column below it */
+  padding: 1rem max(var(--page-gutter), calc((100% - var(--page-max-width)) / 2 + var(--page-gutter)));
   display: flex;
   gap: 1.5rem;
   align-items: center;
@@ -356,6 +362,73 @@ body {
   color: var(--color-accent-primary);
 }
 
+/* "Other Tools" dropdown: a <details> so it works without client JS */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown > summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  text-align: center;
+  user-select: none;
+}
+
+.nav-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-dropdown > summary::before {
+  content: '[';
+  color: var(--color-border-primary);
+  margin-right: 0.25rem;
+}
+
+.nav-dropdown > summary::after {
+  content: ' \25BE]';
+  color: var(--color-border-primary);
+  margin-left: 0.25rem;
+}
+
+.nav-dropdown > summary:hover,
+.nav-dropdown[open] > summary {
+  color: var(--color-accent-primary);
+  border-color: var(--color-border-glow);
+  box-shadow: var(--glow-sm);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 100;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  padding: 0.25rem;
+}
+
+.terminal-nav .nav-dropdown-menu a {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+}
+
+.terminal-nav .nav-dropdown-menu a::before,
+.terminal-nav .nav-dropdown-menu a::after {
+  content: none;
+}
+
 /* Status indicators */
 .status-success {
   color: var(--color-success);
@@ -403,9 +476,35 @@ body {
 
 /* Container */
 .terminal-container {
-  max-width: 1400px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: 2rem;
+  padding: var(--page-gutter);
+}
+
+/* Page title: one style for every page's top heading */
+.page-title {
+  margin: 0;
+  color: var(--color-accent-primary);
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Short description under a page title */
+.page-intro {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.page-intro-meta {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 /* Grid layouts */
@@ -577,11 +676,29 @@ datalist {
 
 @media (max-width: 768px) {
   .table-wrapper {
-    margin: 0 -1rem; /* Extend to container edges on mobile */
+    margin: 0 calc(-1 * var(--page-gutter)); /* Extend to the screen edges on mobile */
     border-left: none;
     border-right: none;
     border-radius: 0;
   }
+}
+
+/* Expanded table rows (Sankey + details): the table can scroll sideways
+   on narrow screens, so pin the expanded content to the visible width of
+   the scroll area instead of the full table width. */
+.table-scroll {
+  container-type: inline-size;
+}
+
+.expanded-row-content {
+  position: sticky;
+  left: 0;
+  /* 2rem + 2px = the expanded cell's padding and border */
+  width: calc(100cqw - 2rem - 2px);
+  max-width: 100%;
+  /* Mobile table cells use nowrap; let the details text wrap */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Responsive chart containers */
@@ -633,18 +750,26 @@ datalist {
     font-size: 14px; /* Slightly smaller base for mobile */
   }
 
+  :root {
+    --page-gutter: 0.75rem;
+    --section-gap: 1rem;
+  }
+
   /* Container adjustments */
   .terminal-container {
-    padding: 0.5rem;
     max-width: 100%;
   }
 
-  /* Navigation - PRUN// and Main Report on first row, Best Recipes and Recipe History on second row */
+  .page-title {
+    font-size: 1.05rem;
+  }
+
+  /* Navigation - PRUN// and Main Report on first row, Best Recipes and Other Tools on second row */
   .terminal-nav {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr;
     grid-template-rows: auto auto;
-    padding: 1rem;
+    padding: 0.75rem var(--page-gutter);
     gap: 0.5rem;
   }
 
@@ -656,39 +781,41 @@ datalist {
     align-items: center;
   }
 
-  /* Main Report - spans 3 columns for 75% width */
-  .terminal-nav a:nth-of-type(1) {
-    grid-column: 2 / 5;
-    grid-row: 1;
+  .terminal-nav > a,
+  .nav-dropdown > summary {
     width: 100%;
     padding: 0.75rem 1rem;
     border: 1px solid var(--color-border-primary);
     text-align: center;
+  }
+
+  /* Main Report - spans 3 columns for 75% width */
+  .terminal-nav > a:nth-of-type(1) {
+    grid-column: 2 / 5;
+    grid-row: 1;
   }
 
   /* Best Recipes - spans 2 columns for 50% width */
-  .terminal-nav a:nth-of-type(2) {
+  .terminal-nav > a:nth-of-type(2) {
     grid-column: 1 / 3;
     grid-row: 2;
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border-primary);
-    text-align: center;
   }
 
-  /* Recipe History - spans 2 columns for 50% width */
-  .terminal-nav a:nth-of-type(3) {
+  /* Other Tools - spans 2 columns for 50% width */
+  .nav-dropdown {
     grid-column: 3 / 5;
     grid-row: 2;
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border-primary);
-    text-align: center;
   }
 
-  /* Hide XIT Converter on mobile */
-  .terminal-nav a:nth-of-type(4) {
-    display: none;
+  /* Open the menu under the button, right-aligned so it stays on screen */
+  .nav-dropdown-menu {
+    left: auto;
+    right: 0;
+    width: max(100%, 14rem);
+  }
+
+  .terminal-nav .nav-dropdown-menu a {
+    padding: 0.75rem 1rem;
   }
 
   /* Button touch targets - minimum 44px */
@@ -837,15 +964,17 @@ datalist {
   .terminal-box:hover::after,
   .terminal-button:hover,
   .terminal-input:focus,
-  .terminal-nav a:hover {
+  .terminal-nav a:hover,
+  .nav-dropdown > summary:hover,
+  .nav-dropdown[open] > summary {
     box-shadow: none;
   }
 }
 
 /* Tablet adjustments */
 @media (min-width: 769px) and (max-width: 1023px) {
-  .terminal-container {
-    padding: 1.5rem;
+  :root {
+    --page-gutter: 1.5rem;
   }
 
   .terminal-nav {
@@ -854,14 +983,6 @@ datalist {
 
   .terminal-table {
     font-size: 0.8rem;
-  }
-}
-
-/* Desktop optimizations */
-@media (min-width: 1024px) {
-  /* Keep existing desktop styles */
-  .terminal-container {
-    max-width: 1400px;
   }
 }
 
