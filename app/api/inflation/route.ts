@@ -260,7 +260,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Each ticker costs one outbound GCS fetch — bound the fan-out
-    const MAX_TICKERS = 50;
+    const MAX_TICKERS = 150; // the default Frequently Traded basket has 102
     if (tickers.length > MAX_TICKERS) {
       return NextResponse.json(
         { error: `Too many tickers: ${tickers.length}. Maximum is ${MAX_TICKERS}.` },
